@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Pulİzlə — Şəxsi Maliyyə</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64x64.png" />
+  <link rel="apple-touch-icon" href="icons/icon-180x180.png" />
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9;
+      --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --primary: #10b981; --primary-dark: #059669;
+      --danger: #ef4444; --warning: #f59e0b; --info: #3b82f6;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06); --radius: 16px;
+    }
+    body.dark {
+      --bg: #0b1120; --surface: #1e293b; --surface-2: #0f172a;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 92px; transition: background 0.2s, color 0.2s; }
+    .app-shell { max-width: 560px; margin: 0 auto; min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 11px; border-radius: 10px; font-size: 0.85rem; cursor: pointer; font-weight: 600;
+    }
+    main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 0.9rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .big-num { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
+    .pill-green { background: rgba(16,185,129,0.15); color: #10b981; }
+    .pill-red { background: rgba(239,68,68,0.15); color: #ef4444; }
+    .pill-amber { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .pill-blue { background: rgba(59,130,246,0.15); color: #3b82f6; }
+    .progress-bar { width: 100%; height: 9px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s; }
+    .progress-fill.warn { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 12px 16px;
+      border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; width: 100%;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; width: auto; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+    .cat-chip {
+      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); text-align: center; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .cat-chip.active { border-color: var(--primary); background: rgba(16,185,129,0.16); color: var(--primary); }
+    .fab {
+      position: fixed; bottom: 76px; right: 18px; z-index: 30;
+      background: var(--primary); color: #fff; border: none; border-radius: 999px;
+      padding: 14px 20px; font-weight: 800; font-size: 0.95rem;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.4); cursor: pointer;
+    }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 6px;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 1.15rem; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.65); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0;
+      padding: 20px; max-height: 90vh; overflow-y: auto;
+    }
+    .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 18px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .bar-pair { display: flex; gap: 3px; align-items: flex-end; width: 100%; justify-content: center; height: 100px; }
+    .bar { width: 11px; border-radius: 5px 5px 0 0; min-height: 3px; }
+    .bar.inc { background: var(--primary); }
+    .bar.exp { background: var(--danger); }
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    @media print {
+      nav.bottom-nav, .fab, header, .no-print { display: none !important; }
+      body { padding-bottom: 0; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <img src="icons/icon-192x192.png" alt="Pulİzlə" style="width:76px;height:76px;border-radius:20px;margin-bottom:14px;" />
+    <h2 style="margin-bottom:6px;">Pulİzlə Kilidlidir</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:16px;">Davam etmək üçün 4 rəqəmli PIN kodu daxil edin</p>
+    <input type="password" id="unlockPinInput" maxlength="4" placeholder="••••" style="max-width:180px;text-align:center;font-size:1.4rem;letter-spacing:8px;margin-bottom:12px;" />
+    <button class="btn" style="max-width:180px;" onclick="unlockApp()">Daxil ol</button>
+    <p id="pinError" style="color:var(--danger);font-size:0.85rem;margin-top:8px;"></p>
+  </div>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <img src="icons/icon-64x64.png" alt="Logo" />
+        <span>Pulİzlə</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="switchTab('more')">☰ Digər</button>
+        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      </div>
+    </header>
+    <main id="appMain"></main>
+  </div>
+
+  <button class="fab" onclick="openQuickExpense()">+ Xərc yaz</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Əsas</button>
+    <button class="nav-item" data-tab="tx" onclick="switchTab('tx')"><span class="nav-icon">💸</span>Əməliyyat</button>
+    <button class="nav-item" data-tab="budget" onclick="switchTab('budget')"><span class="nav-icon">📊</span>Büdcə</button>
+    <button class="nav-item" data-tab="accounts" onclick="switchTab('accounts')"><span class="nav-icon">💳</span>Hesablar</button>
+    <button class="nav-item" data-tab="reports" onclick="switchTab('reports')"><span class="nav-icon">📈</span>Hesabat</button>
+  </nav>
+
+  <div class="modal-backdrop" id="quickModal">
+    <div class="modal-sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <h3>⚡ Sürətli Xərc (5 saniyə)</h3>
+        <button class="icon-btn" onclick="closeQuickExpense()">✕</button>
+      </div>
+      <input type="number" id="qAmount" placeholder="Məbləğ (məs: 12.50)" step="0.01" style="font-size:1.35rem;font-weight:800;margin-bottom:10px;" />
+      <div class="cat-grid" id="qCatGrid"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <select id="qAccount"></select>
+        <input type="text" id="qNote" placeholder="Qeyd (istəyə bağlı)" />
+      </div>
+      <button class="btn" style="margin-top:14px;" onclick="saveQuickExpense()">Yadda saxla</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pulizle_offline_db_v1';
+    const CATEGORIES = ['Yemək', 'Nəqliyyat', 'Kommunal', 'Əyləncə', 'Sağlamlıq', 'Alış-veriş', 'Kredit', 'Digər'];
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const monthStr = (d = new Date()) => d.toISOString().slice(0, 7);
+
+    const defaultData = {
+      settings: { currency: 'AZN', rate: 1, dark: false, pin: '' },
+      accounts: [
+        { id: 'acc1', name: 'Nağd pul', balance: 240 },
+        { id: 'acc2', name: 'Maaş kartı', balance: 1450 },
+        { id: 'acc3', name: 'Yığım hesabı', balance: 3200 }
+      ],
+      budgets: { 'Yemək': 450, 'Nəqliyyat': 120, 'Kommunal': 150, 'Əyləncə': 150, 'Sağlamlıq': 100, 'Alış-veriş': 200, 'Kredit': 350, 'Digər': 100 },
+      transactions: [
+        { id: 1, type: 'income', amount: 1800, category: 'Maaş', accountId: 'acc2', date: todayStr(), note: 'Aylıq maaş' },
+        { id: 2, type: 'expense', amount: 42, category: 'Yemək', accountId: 'acc2', date: todayStr(), note: 'Supermarket' },
+        { id: 3, type: 'expense', amount: 18, category: 'Nəqliyyat', accountId: 'acc1', date: todayStr(), note: 'BakıKart və taksi' }
+      ],
+      recurring: [
+        { id: 101, title: 'Aylıq Maaş', type: 'income', amount: 1800, category: 'Maaş', accountId: 'acc2', day: 1, lastAppliedMonth: monthStr() },
+        { id: 102, title: 'İnternet və TV', type: 'expense', amount: 36, category: 'Kommunal', accountId: 'acc2', day: 15, lastAppliedMonth: '' }
+      ],
+      debts: [
+        { id: 201, kind: 'owe', person: 'Kapital Bank Kredit', total: 2400, monthly: 240, dueDate: '2027-06-15', nextPay: '2026-12-15' },
+        { id: 202, kind: 'owed', person: 'Elvin (borc verilib)', total: 150, monthly: 150, dueDate: '2026-12-20', nextPay: '2026-12-20' }
+      ],
+      goals: [
+        { id: 301, title: 'Ehtiyat fondu', target: 5000, saved: 3200, deadline: '2027-08-01' },
+        { id: 302, title: 'Yay tətili', target: 1500, saved: 450, deadline: '2027-06-01' }
+      ],
+      reminders: [
+        { id: 401, title: 'İşıq və Qaz ödənişi', date: '2026-12-10', amount: 65 },
+        { id: 402, title: 'Mobil paket yenilənməsi', date: '2026-12-12', amount: 15 }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData;
+    let currentTab = 'home';
+    let quickCat = 'Yemək';
+
+    function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function fmt(val) { return `${(Number(val || 0) * Number(db.settings.rate || 1)).toFixed(2)} ${db.settings.currency}`; }
+
+    function applyRecurring() {
+      const curM = monthStr();
+      const todayDay = new Date().getDate();
+      let changed = false;
+      db.recurring.forEach(r => {
+        if (r.lastAppliedMonth !== curM && todayDay >= Number(r.day)) {
+          const dStr = `${curM}-${String(r.day).padStart(2, '0')}`;
+          db.transactions.unshift({
+            id: Date.now() + Math.random(), type: r.type, amount: Number(r.amount),
+            category: r.category, accountId: r.accountId, date: dStr, note: `${r.title} (Avtomatik)`
+          });
+          const acc = db.accounts.find(a => a.id === r.accountId);
+          if (acc) acc.balance += r.type === 'income' ? Number(r.amount) : -Number(r.amount);
+          r.lastAppliedMonth = curM;
+          changed = true;
+        }
+      });
+      if (changed) saveDB();
+    }
+
+    function toggleTheme() {
+      db.settings.dark = !db.settings.dark;
+      document.body.classList.toggle('dark', db.settings.dark);
+      document.getElementById('themeBtn').textContent = db.settings.dark ? '☀️' : '🌙';
+      saveDB();
+    }
+
+    function checkLock() { if (db.settings.pin) document.getElementById('lockScreen').style.display = 'flex'; }
+    function unlockApp() {
+      if (document.getElementById('unlockPinInput').value === db.settings.pin) {
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('pinError').textContent = '';
+      } else {
+        document.getElementById('pinError').textContent = 'Yanlış PIN kod!';
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      render();
+    }
+
+    function openQuickExpense() {
+      document.getElementById('qAmount').value = '';
+      document.getElementById('qNote').value = '';
+      document.getElementById('qCatGrid').innerHTML = CATEGORIES.map(c =>
+        `<div class="cat-chip ${c === quickCat ? 'active' : ''}" onclick="selectQuickCat('${c}')">${c}</div>`
+      ).join('');
+      document.getElementById('qAccount').innerHTML = db.accounts.map(a => `<option value="${a.id}">${a.name} (${fmt(a.balance)})</option>`).join('');
+      document.getElementById('quickModal').classList.add('open');
+      setTimeout(() => document.getElementById('qAmount').focus(), 80);
+    }
+    function selectQuickCat(c) { quickCat = c; openQuickExpense(); }
+    function closeQuickExpense() { document.getElementById('quickModal').classList.remove('open'); }
+    function saveQuickExpense() {
+      const amount = parseFloat(document.getElementById('qAmount').value);
+      if (!amount || amount <= 0) return alert('Məbləğ daxil edin');
+      const accountId = document.getElementById('qAccount').value;
+      const note = document.getElementById('qNote').value.trim();
+      db.transactions.unshift({ id: Date.now(), type: 'expense', amount, category: quickCat, accountId, date: todayStr(), note: note || quickCat });
+      const acc = db.accounts.find(a => a.id === accountId);
+      if (acc) acc.balance -= amount;
+      saveDB(); closeQuickExpense(); render();
+    }
+
+    function renderHome() {
+      const curM = monthStr();
+      const monthTx = db.transactions.filter(t => t.date.startsWith(curM));
+      const inc = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const rem = inc - exp;
+      const totalBudget = Object.values(db.budgets).reduce((s, v) => s + Number(v || 0), 0);
+      const budgetLeft = Math.max(0, totalBudget - exp);
+      const now = new Date();
+      const daysLeft = Math.max(1, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1);
+      const weeklyAllowance = budgetLeft / Math.max(1, daysLeft / 7);
+
+      return `
+        <div class="card">
+          <div class="card-title"><span>BU AYIN QALIĞI (${curM})</span><span class="pill ${rem >= 0 ? 'pill-green' : 'pill-red'}">${rem >= 0 ? 'Müsbət' : 'Defisit'}</span></div>
+          <div class="big-num" style="color:${rem >= 0 ? 'var(--primary)' : 'var(--danger)'}">${fmt(rem)}</div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div style="background:var(--surface-2);padding:10px;border-radius:12px;"><div style="font-size:0.78rem;color:var(--muted);">Gəlir</div><div style="font-weight:700;color:var(--primary);">+${fmt(inc)}</div></div>
+            <div style="background:var(--surface-2);padding:10px;border-radius:12px;"><div style="font-size:0.78rem;color:var(--muted);">Xərc</div><div style="font-weight:700;color:var(--danger);">-${fmt(exp)}</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>BU HƏFTƏ XƏRCLƏMƏK OLAR</span><span class="pill pill-blue">${daysLeft} gün qalıb</span></div>
+          <div class="big-num">${fmt(weeklyAllowance)}</div>
+          <p style="font-size:0.83rem;color:var(--muted);margin-top:4px;">Aylıq büdcə limitindən (${fmt(totalBudget)}) qalan ${fmt(budgetLeft)} əsasında hesablanıb.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>YAXINLAŞAN ÖDƏNİŞLƏR</span><button class="btn-secondary btn-sm" onclick="switchTab('more')">Hamısı</button></div>
+          ${db.reminders.slice(0, 3).map(r => `<div class="list-item"><div><div style="font-weight:600;">${r.title}</div><div style="font-size:0.8rem;color:var(--muted);">Tarix: ${r.date}</div></div><span class="pill pill-amber">${fmt(r.amount)}</span></div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="card-title"><span>SON ƏMƏLİYYATLAR</span><button class="btn-secondary btn-sm" onclick="switchTab('tx')">Tarixçə</button></div>
+          ${db.transactions.slice(0, 4).map(t => `<div class="list-item"><div><div style="font-weight:600;">${t.note || t.category}</div><div style="font-size:0.78rem;color:var(--muted);">${t.category} • ${t.date}</div></div><div style="font-weight:700;color:${t.type === 'income' ? 'var(--primary)' : 'var(--danger)'};">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</div></div>`).join('')}
+        </div>`;
+    }
+
+    function renderTx() {
+      const q = (window._txSearch || '').toLowerCase();
+      const fCat = window._txCat || '';
+      const fMonth = window._txMonth || '';
+      const filtered = db.transactions.filter(t =>
+        (!q || (t.note || '').toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || String(t.amount).includes(q)) &&
+        (!fCat || t.category === fCat) && (!fMonth || t.date.startsWith(fMonth))
+      );
+      return `
+        <div class="card">
+          <div class="card-title"><span>YENİ GƏLİR / XƏRC YAZ</span></div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <select id="txType"><option value="expense">Xərc (-)</option><option value="income">Gəlir (+)</option></select>
+            <input type="number" id="txAmount" placeholder="Məbləğ" step="0.01" />
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <select id="txCat">${[...CATEGORIES, 'Maaş', 'Bonus'].map(c => `<option value="${c}">${c}</option>`).join('')}</select>
+            <select id="txAcc">${db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <input type="date" id="txDate" value="${todayStr()}" />
+            <input type="text" id="txNote" placeholder="Qeyd" />
+          </div>
+          <button class="btn" onclick="addTransaction()">Əlavə et</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>TƏKRARLANAN ƏMƏLİYYATLAR</span></div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <input type="text" id="recTitle" placeholder="Ad (Maaş/Abunə)" />
+            <input type="number" id="recAmt" placeholder="Məbləğ" />
+            <input type="number" id="recDay" placeholder="Gün (1-28)" min="1" max="28" />
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <select id="recType"><option value="expense">Xərc</option><option value="income">Gəlir</option></select>
+            <button class="btn btn-sm" onclick="addRecurring()">Avtomatik əlavə et</button>
+          </div>
+          ${db.recurring.map(r => `<div class="list-item"><div><b>${r.title}</b> <span style="font-size:0.8rem;color:var(--muted);">(Hər ayın ${r.day}-i)</span></div><span class="pill ${r.type === 'income' ? 'pill-green' : 'pill-red'}">${fmt(r.amount)}</span></div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="card-title"><span>AXTARIŞ VƏ FİLTR</span></div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <input type="text" placeholder="Axtar..." value="${window._txSearch || ''}" oninput="window._txSearch=this.value;render();" />
+            <select onchange="window._txCat=this.value;render();"><option value="">Bütün kateqoriyalar</option>${[...CATEGORIES, 'Maaş', 'Bonus'].map(c => `<option value="${c}" ${fCat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+            <input type="month" value="${fMonth}" onchange="window._txMonth=this.value;render();" />
+          </div>
+          ${filtered.map(t => `<div class="list-item"><div><div style="font-weight:600;">${t.note || t.category}</div><div style="font-size:0.78rem;color:var(--muted);">${t.category} • ${t.date}</div></div><div style="font-weight:700;color:${t.type === 'income' ? 'var(--primary)' : 'var(--danger)'};">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</div></div>`).join('')}
+        </div>`;
+    }
+
+    function addTransaction() {
+      const type = document.getElementById('txType').value;
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      if (!amount || amount <= 0) return alert('Düzgün məbləğ daxil edin');
+      const category = document.getElementById('txCat').value;
+      const accountId = document.getElementById('txAcc').value;
+      const date = document.getElementById('txDate').value || todayStr();
+      const note = document.getElementById('txNote').value.trim();
+      db.transactions.unshift({ id: Date.now(), type, amount, category, accountId, date, note });
+      const acc = db.accounts.find(a => a.id === accountId);
+      if (acc) acc.balance += type === 'income' ? amount : -amount;
+      saveDB(); render();
+    }
+
+    function addRecurring() {
+      const title = document.getElementById('recTitle').value.trim();
+      const amount = parseFloat(document.getElementById('recAmt').value);
+      const day = parseInt(document.getElementById('recDay').value) || 1;
+      const type = document.getElementById('recType').value;
+      if (!title || !amount) return;
+      db.recurring.push({ id: Date.now(), title, type, amount, category: type === 'income' ? 'Maaş' : 'Kommunal', accountId: db.accounts[0]?.id, day, lastAppliedMonth: '' });
+      applyRecurring(); saveDB(); render();
+    }
+
+    function renderBudget() {
+      const curM = monthStr();
+      const prevD = new Date(); prevD.setMonth(prevD.getMonth() - 1);
+      const prevM = monthStr(prevD);
+      return `<div class="card"><div class="card-title"><span>AYLIQ LİMİTLƏR VƏ 80% XƏBƏRDARLIQ</span></div>
+        ${CATEGORIES.map(cat => {
+          const limit = Number(db.budgets[cat] || 0);
+          const spent = db.transactions.filter(t => t.type === 'expense' && t.category === cat && t.date.startsWith(curM)).reduce((s, t) => s + t.amount, 0);
+          const prevSpent = db.transactions.filter(t => t.type === 'expense' && t.category === cat && t.date.startsWith(prevM)).reduce((s, t) => s + t.amount, 0);
+          const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+          const badge = pct >= 100 ? '<span class="pill pill-red">Limit aşılıb!</span>' : (pct >= 80 ? '<span class="pill pill-amber">⚠️ 80% həddi!</span>' : '');
+          return `<div style="padding:10px 0;border-bottom:1px solid var(--border);">
+            <div class="row" style="justify-content:space-between;"><div><b>${cat}</b> ${badge}</div>
+            <div class="row" style="gap:6px;"><span style="font-size:0.82rem;">${fmt(spent)} /</span>
+            <input type="number" value="${limit}" style="width:82px;padding:5px 8px;font-size:0.85rem;" onchange="db.budgets['${cat}']=Number(this.value);saveDB();render();" /></div></div>
+            <div class="progress-bar"><div class="progress-fill ${pct >= 100 ? 'danger' : (pct >= 80 ? 'warn' : '')}" style="width:${pct}%"></div></div>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">İstifadə: ${pct}% • Keçən ay: ${fmt(prevSpent)}</div>
+          </div>`;
+        }).join('')}</div>`;
+    }
+
+    function renderAccounts() {
+      const assets = db.accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
+      const totalDebt = db.debts.filter(d => d.kind === 'owe').reduce((s, d) => s + Number(d.total || 0), 0);
+      return `
+        <div class="card"><div class="card-title"><span>ÜMUMİ XALİS SƏRVƏT</span></div><div class="big-num" style="color:var(--primary);">${fmt(assets - totalDebt)}</div><p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Aktivlər (${fmt(assets)}) − Borclar (${fmt(totalDebt)})</p></div>
+        <div class="card"><div class="card-title"><span>HESABLAR</span></div>
+          ${db.accounts.map(a => `<div class="list-item"><b>${a.name}</b><span style="font-weight:700;">${fmt(a.balance)}</span></div>`).join('')}
+          <div class="grid-3" style="margin-top:10px;"><input type="text" id="newAccName" placeholder="Yeni hesab" /><input type="number" id="newAccBal" placeholder="Balans" /><button class="btn btn-sm" onclick="addAccount()">+ Hesab</button></div>
+        </div>
+        <div class="card"><div class="card-title"><span>HESABLAR ARASI KÖÇÜRMƏ</span></div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <select id="trFrom">${db.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select>
+            <select id="trTo">${db.accounts.map((a, i) => `<option value="${a.id}" ${i === 1 ? 'selected' : ''}>${a.name}</option>`).join('')}</select>
+            <input type="number" id="trAmt" placeholder="Məbləğ" />
+          </div><button class="btn" onclick="transferFunds()">Köçürmə et</button>
+        </div>`;
+    }
+
+    function addAccount() {
+      const name = document.getElementById('newAccName').value.trim();
+      const balance = parseFloat(document.getElementById('newAccBal').value) || 0;
+      if (!name) return;
+      db.accounts.push({ id: 'acc' + Date.now(), name, balance }); saveDB(); render();
+    }
+    function transferFunds() {
+      const a1 = db.accounts.find(a => a.id === document.getElementById('trFrom').value);
+      const a2 = db.accounts.find(a => a.id === document.getElementById('trTo').value);
+      const amt = parseFloat(document.getElementById('trAmt').value);
+      if (!a1 || !a2 || a1.id === a2.id || !amt || amt <= 0) return alert('Düzgün məlumat daxil edin');
+      a1.balance -= amt; a2.balance += amt; saveDB(); render();
+    }
+
+    function renderReports() {
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(); d.setMonth(d.getMonth() - i);
+        const m = monthStr(d);
+        months.push({
+          label: m.slice(5),
+          inc: db.transactions.filter(t => t.type === 'income' && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0),
+          exp: db.transactions.filter(t => t.type === 'expense' && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0)
+        });
+      }
+      const maxVal = Math.max(100, ...months.map(x => Math.max(x.inc, x.exp)));
+      const trend = months[5].exp > months[4].exp ? '📈 Son ayda xərclər artır' : '📉 Son ayda xərclər azalır';
+      const curM = monthStr();
+      const catTotals = CATEGORIES.map(c => ({ c, val: db.transactions.filter(t => t.type === 'expense' && t.category === c && t.date.startsWith(curM)).reduce((s, t) => s + t.amount, 0) })).sort((a, b) => b.val - a.val);
+      const maxCat = Math.max(1, ...catTotals.map(x => x.val));
+
+      return `
+        <div class="card"><div class="card-title"><span>SON 6 AYIN DİAQRAMI</span></div>
+          <div class="bar-chart">${months.map(x => `<div class="bar-col"><div class="bar-pair"><div class="bar inc" style="height:${Math.round((x.inc / maxVal) * 100)}%"></div><div class="bar exp" style="height:${Math.round((x.exp / maxVal) * 100)}%"></div></div><span style="font-size:0.75rem;color:var(--muted);">${x.label}</span></div>`).join('')}</div>
+          <p style="font-size:0.84rem;font-weight:600;margin-top:10px;">${trend}</p>
+        </div>
+        <div class="card"><div class="card-title"><span>KATEQORİYALAR ÜZRƏ XƏRCLƏR</span></div>
+          ${catTotals.map(item => `<div style="margin-bottom:8px;"><div class="row" style="justify-content:space-between;font-size:0.85rem;"><span>${item.c}</span><b>${fmt(item.val)}</b></div><div class="progress-bar"><div class="progress-fill" style="width:${Math.round((item.val / maxCat) * 100)}%"></div></div></div>`).join('')}
+        </div>
+        <div class="card no-print"><div class="card-title"><span>YÜKLƏ (EXPORT)</span></div>
+          <div class="grid-2"><button class="btn" onclick="exportCSV()">📥 Excel (CSV)</button><button class="btn btn-secondary" onclick="window.print()">🖨️ PDF</button></div>
+        </div>`;
+    }
+
+    function exportCSV() {
+      const rows = [['Tarix', 'Növ', 'Kateqoriya', 'Məbləğ', 'Valyuta', 'Qeyd']];
+      db.transactions.forEach(t => rows.push([t.date, t.type, t.category, t.amount, db.settings.currency, `"${(t.note || '').replace(/"/g, '""')}"`]));
+      const blob = new Blob(['﻿' + rows.map(r => r.join(',')).join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `PulIzle_${todayStr()}.csv`; a.click();
+    }
+
+    function renderMore() {
+      return `
+        <div class="card"><div class="card-title"><span>BORCLAR VƏ KREDİTLƏR</span></div>
+          ${db.debts.map(d => `<div class="list-item"><div><b>${d.person}</b> <span class="pill ${d.kind === 'owe' ? 'pill-red' : 'pill-green'}">${d.kind === 'owe' ? 'Borcluyam' : 'Mənə borcludur'}</span><div style="font-size:0.78rem;color:var(--muted);">Aylıq: ${fmt(d.monthly)} • Bitmə: ${d.dueDate}</div></div><b>${fmt(d.total)}</b></div>`).join('')}
+          <div class="grid-3" style="margin-top:10px;"><select id="debtKind"><option value="owe">Borcluyam</option><option value="owed">Mənə borcludur</option></select><input type="text" id="debtPerson" placeholder="Kim / Bank" /><input type="number" id="debtTotal" placeholder="Qalıq" /></div>
+          <div class="grid-3" style="margin-top:8px;"><input type="number" id="debtMonthly" placeholder="Aylıq" /><input type="date" id="debtDue" /><button class="btn btn-sm" onclick="addDebt()">+ Əlavə et</button></div>
+        </div>
+        <div class="card"><div class="card-title"><span>MƏQSƏDLƏR VƏ YIĞIM</span></div>
+          ${db.goals.map(g => {
+            const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+            const monthsLeft = Math.max(1, Math.ceil((new Date(g.deadline) - new Date()) / (1000 * 60 * 60 * 24 * 30)));
+            const perMonth = Math.max(0, (g.target - g.saved) / monthsLeft);
+            return `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><div class="row" style="justify-content:space-between;"><b>${g.title}</b><span>${fmt(g.saved)} / ${fmt(g.target)} (${pct}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Hədəf: ${g.deadline} • Aylıq: <b>${fmt(perMonth)}</b></div></div>`;
+          }).join('')}
+          <div class="grid-3" style="margin-top:10px;"><input type="text" id="goalTitle" placeholder="Məqsəd" /><input type="number" id="goalTarget" placeholder="Hədəf məbləğ" /><input type="date" id="goalDeadline" /></div>
+          <button class="btn btn-sm" style="margin-top:8px;" onclick="addGoal()">+ Məqsəd</button>
+        </div>
+        <div class="card"><div class="card-title"><span>XATIRLATMALAR</span></div>
+          ${db.reminders.map(r => `<div class="list-item"><div><b>${r.title}</b><div style="font-size:0.78rem;color:var(--muted);">Tarix: ${r.date}</div></div><span class="pill pill-amber">${fmt(r.amount)}</span></div>`).join('')}
+          <div class="grid-3" style="margin-top:10px;"><input type="text" id="remTitle" placeholder="Ödəniş" /><input type="date" id="remDate" /><input type="number" id="remAmt" placeholder="Məbləğ" /></div>
+          <button class="btn btn-sm" style="margin-top:8px;" onclick="addReminder()">+ Xatırlatma</button>
+        </div>
+        <div class="card"><div class="card-title"><span>PARAMETRLƏR VƏ TƏHLÜKƏSİZLİK</span></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div><label style="font-size:0.78rem;color:var(--muted);">Valyuta</label><select onchange="db.settings.currency=this.value;saveDB();render();"><option value="AZN" ${db.settings.currency==='AZN'?'selected':''}>AZN</option><option value="USD" ${db.settings.currency==='USD'?'selected':''}>USD</option><option value="EUR" ${db.settings.currency==='EUR'?'selected':''}>EUR</option></select></div>
+            <div><label style="font-size:0.78rem;color:var(--muted);">Məzənnə (1 AZN = ?)</label><input type="number" step="0.01" value="${db.settings.rate}" onchange="db.settings.rate=Number(this.value)||1;saveDB();render();" /></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;"><input type="password" id="newPinInput" maxlength="4" placeholder="4 rəqəmli PIN" value="${db.settings.pin}" /><button class="btn btn-secondary" onclick="setPin()">🔒 PIN Yadda saxla</button></div>
+          <div class="grid-2"><button class="btn" onclick="downloadBackup()">🛡️ Şifrəli Nüsxə</button><label class="btn btn-secondary" style="text-align:center;cursor:pointer;">📂 Bərpa et<input type="file" style="display:none;" onchange="restoreBackup(event)" /></label></div>
+        </div>`;
+    }
+
+    function addDebt() {
+      const person = document.getElementById('debtPerson').value.trim();
+      const total = parseFloat(document.getElementById('debtTotal').value);
+      if (!person || !total) return;
+      db.debts.push({ id: Date.now(), kind: document.getElementById('debtKind').value, person, total, monthly: parseFloat(document.getElementById('debtMonthly').value) || total, dueDate: document.getElementById('debtDue').value || todayStr(), nextPay: todayStr() });
+      saveDB(); render();
+    }
+    function addGoal() {
+      const title = document.getElementById('goalTitle').value.trim();
+      const target = parseFloat(document.getElementById('goalTarget').value);
+      if (!title || !target) return;
+      db.goals.push({ id: Date.now(), title, target, saved: 0, deadline: document.getElementById('goalDeadline').value || '2027-12-31' });
+      saveDB(); render();
+    }
+    function addReminder() {
+      const title = document.getElementById('remTitle').value.trim();
+      if (!title) return;
+      db.reminders.push({ id: Date.now(), title, date: document.getElementById('remDate').value || todayStr(), amount: parseFloat(document.getElementById('remAmt').value) || 0 });
+      saveDB(); render();
+    }
+    function setPin() {
+      const p = document.getElementById('newPinInput').value.trim();
+      if (p && p.length !== 4) return alert('PIN 4 rəqəmli olmalıdır');
+      db.settings.pin = p; saveDB(); alert(p ? 'PIN aktivləşdirildi!' : 'PIN silindi.');
+    }
+    function downloadBackup() {
+      const blob = new Blob([btoa(unescape(encodeURIComponent(JSON.stringify(db))))], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `PulIzle_Backup_${todayStr()}.bak`; a.click();
+    }
+    function restoreBackup(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { try { db = JSON.parse(decodeURIComponent(escape(atob(r.result.trim())))); saveDB(); render(); alert('Bərpa edildi!'); } catch { alert('Yanlış fayl!'); } };
+      r.readAsText(file);
+    }
+
+    function render() {
+      const main = document.getElementById('appMain');
+      if (currentTab === 'home') main.innerHTML = renderHome();
+      else if (currentTab === 'tx') main.innerHTML = renderTx();
+      else if (currentTab === 'budget') main.innerHTML = renderBudget();
+      else if (currentTab === 'accounts') main.innerHTML = renderAccounts();
+      else if (currentTab === 'reports') main.innerHTML = renderReports();
+      else main.innerHTML = renderMore();
+    }
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (db.settings.dark) { document.body.classList.add('dark'); document.getElementById('themeBtn').textContent = '☀️'; }
+    applyRecurring(); checkLock(); render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Pulİzlə — Şəxsi Maliyyə Mobil Tətbiqi Paketi
+=============================================
+
+Paketdəki fayllar:
+1. index.html          - Tətbiqin tam işlək mənbə kodu (9 bölmə, oflayn yaddaş, 5 saniyəyə xərc yazma)
+2. manifest.json       - Mobil telefona tətbiq kimi quraşdırma (PWA) konfiqurasiyası
+3. sw.js               - İnternetsiz (Offline) işləmə modulu
+4. logo_1024x1024.png  - Yüksək keyfiyyətli əsas tətbiq loqosu
+5. logo_vector.svg     - Miqyaslana bilən vektor (SVG) loqo
+6. icons/              - Android və iOS ekran ölçülərinə uyğun hazır ikonlar (512, 192, 180, 64 px)
